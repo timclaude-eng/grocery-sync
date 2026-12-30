@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grocery Sync - Headquarters</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="dashboard.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Headquarters</h1>
+    <p id="updated" role="status">Loading...</p>
+  </header>
+  <main>
+    <section id="stores" class="tiles" aria-label="Stores"></section>
+
+    <section class="card">
+      <h2>Needs reordering</h2>
+      <p class="note">At or below the reorder level. Days left is based on sales over the last 7 full days.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr>
+            <th>Status</th><th>Product</th><th>Store</th>
+            <th class="number">In stock</th><th class="number">Reorder at</th><th class="number">Days left</th>
+          </tr></thead>
+          <tbody id="reorder"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Daily sales</h2>
+      <div class="filters">
+        <label>Period
+          <select id="days">
+            <option value="7">Last 7 days</option>
+            <option value="14" selected>Last 14 days</option>
+            <option value="30">Last 30 days</option>
+          </select>
+        </label>
+        <label>Product <select id="product"></select></label>
+      </div>
+      <p class="note" id="chart-note"></p>
+      <div id="legend" class="legend"></div>
+      <div id="chart"></div>
+      <details>
+        <summary>Show as a table</summary>
+        <div class="scroll"><table id="sales-table"></table></div>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2>Stock by store</h2>
+      <div class="scroll"><table id="stock-table"></table></div>
+    </section>
+  </main>
+  <footer>Portfolio project. The stores, products and sales shown here are made up.</footer>
+</body>
+</html>
