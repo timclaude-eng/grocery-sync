@@ -10,11 +10,14 @@ project, and all of its data is made up.
 - A Windows desktop app for receiving stock with a barcode scanner.
 - Offline sync: stores keep receiving during an outage, and deliveries are sent
   when the connection returns.
+- POS import: sales files from a store's POS become stock movements.
 - A headquarters web dashboard: what to reorder, daily sales, and stock by store.
 
 ```text
 Store app (PySide6)                       Central API (FastAPI)      Dashboard
   saves to SQLite  -- sends when online -->  PostgreSQL  <-- reads --  (browser)
+                                                 ^
+POS sales files (CSV)  -- POS import ------------+
 ```
 
 ## Run the API
@@ -75,6 +78,30 @@ receiving works offline. Local data is kept in `%LOCALAPPDATA%\grocery-sync-stor
 2. Receive two more deliveries. The app shows them as waiting to send.
 3. Close the app and open it again. They are still there.
 4. Start the API. Within about 10 seconds they are sent, each counted once.
+
+## Import POS sales
+
+There is no real POS here, so `mock_pos` writes a made-up sales file for yesterday.
+With the API running, from the `desktop` folder:
+
+```powershell
+& $py -m pos_import.mock_pos --store 1
+& $py -m pos_import --store 1 --watch
+```
+
+The importer checks for new files every 10 seconds; press Ctrl+C to stop it. Leave out
+`--watch` to run once, for example from Windows Task Scheduler. Its folders are in
+`%LOCALAPPDATA%\grocery-sync-pos\store-1`:
+
+| Folder | Contents |
+|---|---|
+| `inbox` | Files waiting to be imported |
+| `done` | Files that were fully processed |
+| `problems` | Rows that could not be imported, with the reason |
+
+The mock file has one unknown barcode on purpose, so you will see one problem. To
+import a problem row, add the missing product, then move the file back to `inbox`. If
+you need to edit it, use a text editor: Excel can turn long barcodes into `2E+12`.
 
 ## Test it
 
@@ -152,6 +179,17 @@ and shown for review. It is never deleted silently.
 **Network calls run in the background.** The window stays responsive on a slow
 connection.
 
+**POS files can be imported twice safely.** Each sale's movement ID is worked out from
+the store, date, register, receipt and line number. The same sale always gets the same
+ID, so the API ignores repeats. A file leaves the inbox only after every row has been
+answered, so an outage halfway just means sending the file again.
+
+**One bad row does not stop a file.** It goes to `problems` with the reason, and the
+rest are imported.
+
+**Returns do not go back into stock.** Returned groceries often cannot be sold again,
+so the importer counts them but leaves the decision to staff.
+
 **Sales reports use full days in one time zone.** Days start at midnight US Central.
 Today is left out, because a half-finished day looks like a drop in sales.
 
@@ -172,8 +210,10 @@ framework such as React.
   the changes.
 - The sales chart shows up to three stores. More would need a store picker or small
   separate charts.
-- Sales come only from the demo data. There is no POS connection or sales screen yet,
-  and no prices, so reports show quantities rather than money.
+- The POS file format is made up. A real POS would need its own version of
+  `sales_file.py`.
+- POS rows are sent one at a time. A very busy store would need a bulk endpoint.
+- There are no prices, so reports show quantities rather than money.
 - No login yet. Anyone who can reach the API can change stock, so run it only on
   your own computer.
 - Tables are created at startup. Changing existing tables will need a migration

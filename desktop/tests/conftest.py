@@ -36,6 +36,10 @@ class FakeServer:
             raise Rejected("Barcode not found")
         return self.products[barcode]
 
+    def get_store_ids(self):
+        self._check()
+        return {1, 2, 3}
+
     def get_catalogue(self):
         self._check()
         return [CatalogueLine(code, product) for code, product in self.products.items()]

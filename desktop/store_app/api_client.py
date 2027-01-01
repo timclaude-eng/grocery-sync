@@ -60,6 +60,9 @@ class ApiClient:
     def __init__(self, base_url: str, transport: httpx.BaseTransport | None = None) -> None:
         self._http = httpx.Client(base_url=base_url, timeout=5, transport=transport)
 
+    def get_store_ids(self) -> set[int]:
+        return {store["id"] for store in self._request("GET", "/stores")}
+
     def find_product(self, barcode: str) -> Product:
         data = self._request("GET", f"/products/{quote(barcode, safe='')}")
         return Product(data["id"], data["name_en"], data["name_zh"], data["unit_type"])
