@@ -3,6 +3,13 @@
 Inventory for a fictional multi-store Asian grocery chain. This is a portfolio
 project, and all of its data is made up.
 
+![Headquarters dashboard with reorder alerts, daily sales and stock for three stores](docs/images/dashboard.png)
+
+The store app during an outage. Deliveries are saved on the store computer and sent
+when the connection returns:
+
+![Store app offline, with two deliveries waiting to send](docs/images/store-app-offline.png)
+
 **Working now**
 
 - A central API that looks up products by barcode, records stock movements, and
